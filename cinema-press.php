@@ -209,18 +209,18 @@ add_action( 'rwmb_meta_boxes', function ( $meta_boxes ) {
 	);
 
 	$meta_boxes[] = array(
-		'id' => 'cinema-press_screening_settings',
-		'title' => __( 'Screening Settings', 'cinema-press' ),
+		'id'             => 'cinema-press_screening_settings',
+		'title'          => __( 'Screening Settings', 'cinema-press' ),
 		'settings_pages' => 'cinema-press',
-		'context' => 'normal',
-		'tab' => 'screenings',
-		'fields' => array(
+		'context'        => 'normal',
+		'tab'            => 'screenings',
+		'fields'         => array(
 			[
-				'id' => 'enable_worth_to_see',
-				'type' => 'checkbox',
-				'name' => __( 'Enable Worth to See Section', 'cinema-press' ),
-				'label_description' => __('As long as this is enabled the plugin will allow entering content in the worth to see section and '),
-				'std'  => 1,
+				'id'                => 'enable_worth_to_see',
+				'type'              => 'checkbox',
+				'name'              => __( 'Enable Worth to See Section', 'cinema-press' ),
+				'label_description' => __( 'As long as this is enabled the plugin will allow entering content in the worth to see section and ' ),
+				'std'               => 1,
 			]
 		)
 	);
@@ -416,7 +416,8 @@ function cinema_press_add_postid_to_screening( $post_id ): void {
 		$post_id = $parent_id;
 	}
 	$post          = get_post( $post_id );
-	$movie_title   = rwmb_get_value( 'original_title', post_id: rwmb_get_value( 'movie', post_id: $post->ID ) );
+	$movie_id      = $_POST['movie'] ?? 0;
+	$movie_title   = Movie::original_title( $movie_id );
 	$starting_time = $_POST['screening_start'] ?? "01.01.1970 00:00";
 	$dt            = date_create_from_format( "d.m.Y H:i", $starting_time );
 	remove_action( 'save_post_screening', 'CinemaPress\cinema_press_add_postid_to_screening' );
