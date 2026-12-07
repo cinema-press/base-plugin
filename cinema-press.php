@@ -39,7 +39,7 @@ use CinemaPress\taxonomies\Semester;
  * Author URI: https://gegenlicht.net/team/
  * License: EUPL-1.2
  * License URI: https://joinup.ec.europa.eu/sites/default/files/custom-page/attachment/2020-03/EUPL-1.2%20EN.txt
- * Update URI: false
+ * Update URI: https://cinema-press.net/wordpress/plugins.json
  * Text Domain: cinema-press
  * Domain Path: /i18n
  * Requires Plugins: classic-editor
@@ -420,15 +420,15 @@ function cinema_press_add_postid_to_screening( $post_id ): void {
 	$movie_title   = Movie::original_title( $movie_id );
 	$starting_time = $_POST['screening_start'] ?? "01.01.1970 00:00";
 	$dt            = date_create_from_format( "d.m.Y H:i", $starting_time );
-	remove_action( 'save_post_screening', 'CinemaPress\cinema_press_add_postid_to_screening' );
+	remove_action( 'save_post_screening', __NAMESPACE__ . '\cinema_press_add_postid_to_screening' );
 	wp_update_post( array(
 		'ID'        => $post_id,
 		'post_name' => sanitize_title( "$movie_title-" . $dt->format( "Ymd" ) )
 	) );
-	add_action( 'save_post_screening', "CinemaPress\cinema_press_add_postid_to_screening" );
+	add_action( 'save_post_screening', __NAMESPACE__ . "\cinema_press_add_postid_to_screening" );
 }
 
-add_action( 'save_post_screening', "CinemaPress\cinema_press_add_postid_to_screening" );
+add_action( 'save_post_screening', __NAMESPACE__ . "\cinema_press_add_postid_to_screening" );
 
 function cinema_press_add_release_year_to_movie_slug( $post_id ): void {
 	$parent_id = wp_is_post_revision( $post_id );
@@ -438,12 +438,36 @@ function cinema_press_add_release_year_to_movie_slug( $post_id ): void {
 	}
 	$release_year = $_POST['release_year'] ?? "";
 	$title        = $_POST['original_title'] ?? "";
-	remove_action( 'save_post_movie', 'CinemaPress\cinema_press_add_release_year_to_movie_slug' );
+	remove_action( 'save_post_movie', __NAMESPACE__ . '\cinema_press_add_release_year_to_movie_slug' );
 	wp_update_post( array(
 		'ID'        => $post_id,
 		'post_name' => sanitize_title( "$title-$release_year" )
 	) );
-	add_action( 'save_post_movie', "CinemaPress\cinema_press_add_release_year_to_movie_slug" );
+	add_action( 'save_post_movie', __NAMESPACE__ . "\cinema_press_add_release_year_to_movie_slug" );
 }
 
-add_action( 'save_post_movie', "CinemaPress\cinema_press_add_release_year_to_movie_slug" );
+add_action( 'save_post_movie', __NAMESPACE__ . "\cinema_press_add_release_year_to_movie_slug" );
+
+if ( ! function_exists( __NAMESPACE__ . '\cinema_press__check_updates' ) ) {
+	function cinema_press__check_updates($update, $plugin_data, $plugin_file) {
+		static $response = false;
+
+		if( empty( $plugin_data['UpdateURI'] ) || ! empty( $update ) )
+			return $update;
+
+		if( $response === false )
+			$response = wp_remote_get( $plugin_data['UpdateURI'] );
+
+		if( empty( $response['body'] ) )
+			return $update;
+
+		$custom_plugins_data = json_decode( $response['body'], true );
+
+		if( ! empty( $custom_plugins_data[ $plugin_file ] ) )
+			return $custom_plugins_data[ $plugin_file ];
+		else
+			return $update;
+	}
+
+	add_filter('update_plugins_cinema-press.net', __NAMESPACE__ . '\cinema_press__check_updates' , 10 ,3);
+}

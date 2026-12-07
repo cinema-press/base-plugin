@@ -100,13 +100,23 @@ class Program_Series implements Taxonomy {
 					'std'  => '<p style="color: #646970;">' . __( 'These display settings are applied to screenings that have been tagged with this program series', 'cinema-press' ) . '</p>',
 				],
 				[
-					'id'   => 'background',
-					'name' => __( 'Background for Pages', 'cinema-press' ),
+					'id'   => 'background_light',
+					'name' => __( 'Background for Pages (Light Mode)', 'cinema-press' ),
 					'type' => 'color'
 				],
 				[
-					'id'   => 'font_color',
-					'name' => __( 'Font color', 'cinema-press' ),
+					'id'   => 'font_color_light',
+					'name' => __( 'Font color (Light Mode)', 'cinema-press' ),
+					'type' => 'color'
+				],
+				[
+					'id'   => 'background_dark',
+					'name' => __( 'Background for Pages (Dark)', 'cinema-press' ),
+					'type' => 'color'
+				],
+				[
+					'id'   => 'font_color_dark',
+					'name' => __( 'Font color (Dark)', 'cinema-press' ),
 					'type' => 'color'
 				]
 			)
