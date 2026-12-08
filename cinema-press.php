@@ -449,25 +449,29 @@ function cinema_press_add_release_year_to_movie_slug( $post_id ): void {
 add_action( 'save_post_movie', __NAMESPACE__ . "\cinema_press_add_release_year_to_movie_slug" );
 
 if ( ! function_exists( __NAMESPACE__ . '\cinema_press__check_updates' ) ) {
-	function cinema_press__check_updates($update, $plugin_data, $plugin_file) {
+	function cinema_press__check_updates( $update, $plugin_data, $plugin_file ) {
 		static $response = false;
 
-		if( empty( $plugin_data['UpdateURI'] ) || ! empty( $update ) )
+		if ( empty( $plugin_data['UpdateURI'] ) || ! empty( $update ) ) {
 			return $update;
+		}
 
-		if( $response === false )
+		if ( $response === false ) {
 			$response = wp_remote_get( $plugin_data['UpdateURI'] );
+		}
 
-		if( empty( $response['body'] ) )
+		if ( empty( $response['body'] ) ) {
 			return $update;
+		}
 
 		$custom_plugins_data = json_decode( $response['body'], true );
 
-		if( ! empty( $custom_plugins_data[ $plugin_file ] ) )
+		if ( ! empty( $custom_plugins_data[ $plugin_file ] ) ) {
 			return $custom_plugins_data[ $plugin_file ];
-		else
+		} else {
 			return $update;
+		}
 	}
 
-	add_filter('update_plugins_cinema-press.net', __NAMESPACE__ . '\cinema_press__check_updates' , 10 ,3);
+	add_filter( 'update_plugins_cinema-press.net', __NAMESPACE__ . '\cinema_press__check_updates', 10, 3 );
 }

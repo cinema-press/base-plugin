@@ -20,12 +20,15 @@ const CinemaPress_WYSIWYG_OPTIONS = [
 	]
 ];
 
-function iso_codes(): IsoCodesFactory {
 
-	$locale             = get_user_locale();
-	$translation_driver = new SymfonyTranslationDriver();
-	$translation_driver->setLocale( $locale );
+if (!function_exists('iso_codes')) {
+	function iso_codes(): IsoCodesFactory {
 
-	return new IsoCodesFactory( null, $translation_driver );
+		$locale             = get_user_locale();
+		$translation_driver = new SymfonyTranslationDriver();
+		$translation_driver->setLocale( $locale );
 
+		return new IsoCodesFactory( null, $translation_driver );
+
+	}
 }

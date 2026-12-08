@@ -382,7 +382,7 @@ class Screening implements Post_Type {
 		}
 	}
 
-	public static function program_series( WP_Post|int $post = 0 ): WP_Term|null {
+	public static function program_series( WP_Post|int $post = 0 ): WP_Term|false|null {
 		$post = get_post( $post );
 
 		return rwmb_meta( 'program_series', post_id: $post->ID );
